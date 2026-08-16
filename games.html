@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>🎰 ألعاب الحظ — miningusdt</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* =========================================================
+       GAMES LOBBY — FULL STYLE
+    ========================================================= */
+    
+    /* Animated Background */
+    body {
+      background: #03080d;
+      overflow-x: hidden;
+    }
+
+    .games-lobby {
+      position: relative;
+      min-height: 100vh;
+      padding: 30px 0 60px;
+    }
+
+    .games-lobby::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(255, 215, 0, 0.08), transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(255, 50, 50, 0.06), transparent 40%),
+        radial-gradient(ellipse at 50% 80%, rgba(0, 255, 157, 0.05), transparent 40%),
+        #03080d;
+      animation: bgPulse 8s ease-in-out infinite;
+    }
+
+    @keyframes bgPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    /* Floating particles */
+    .particles {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: rgba(255, 215, 0, 0.3);
+      border-radius: 50%;
+      animation: floatParticle linear infinite;
+    }
+
+    @keyframes floatParticle {
+      0% { transform: translateY(100vh) scale(0); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+    }
+
+    .particle:nth-child(1) { left: 10%; animation-duration: 12s; animation-delay: 0s; width: 6px; height: 6px; }
+    .particle:nth-child(2) { left: 20%; animation-duration: 15s; animation-delay: 2s; }
+    .particle:nth-child(3) { left: 30%; animation-duration: 10s; animation-delay: 4s; width: 8px; height: 8px; background: rgba(255, 50, 50, 0.2); }
+    .particle:nth-child(4) { left: 45%; animation-duration: 18s; animation-delay: 1s; }
+    .particle:nth-child(5) { left: 55%; animation-duration: 14s; animation-delay: 3s; width: 5px; height: 5px; background: rgba(0, 255, 157, 0.2); }
+    .particle:nth-child(6) { left: 65%; animation-duration: 11s; animation-delay: 5s; }
+    .particle:nth-child(7) { left: 75%; animation-duration: 16s; animation-delay: 2s; width: 7px; height: 7px; background: rgba(179, 136, 255, 0.2); }
+    .particle:nth-child(8) { left: 85%; animation-duration: 13s; animation-delay: 4s; }
+    .particle:nth-child(9) { left: 92%; animation-duration: 17s; animation-delay: 1s; width: 5px; height: 5px; }
+    .particle:nth-child(10) { left: 38%; animation-duration: 19s; animation-delay: 3s; background: rgba(255, 215, 0, 0.15); }
+
+    /* Header */
+    .lobby-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      padding: 20px 28px;
+      border-radius: 24px;
+      background: rgba(8, 24, 31, 0.85);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 215, 0, 0.08);
+      margin-bottom: 35px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .lobby-header .user-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .lobby-header .user-info .avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffd700, #ff6b35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: #1a0a00;
+      box-shadow: 0 0 30px rgba(255, 215, 0, 0.15);
+    }
+
+    .lobby-header .user-info .name {
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .lobby-header .user-info .id {
+      color: var(--muted);
+      font-size: 12px;
+      font-family: monospace;
+    }
+
+    .lobby-header .balance-box {
+      text-align: center;
+      padding: 10px 24px;
+      border-radius: 16px;
+      background: rgba(0, 255, 157, 0.05);
+      border: 1px solid rgba(0, 255, 157, 0.08);
+    }
+
+    .lobby-header .balance-box .label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .lobby-header .balance-box .amount {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--gold);
+      text-shadow: 0 0 40px rgba(255, 215, 0, 0.1);
+    }
+
+    /* Title */
+    .lobby-title {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .lobby-title h1 {
+      font-size: 48px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #ffd700, #ff6b35, #ffd700);
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: titleShine 3s ease-in-out infinite;
+      text-shadow: none;
+    }
+
+    @keyframes titleShine {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .lobby-title p {
+      color: var(--muted);
+      font-size: 16px;
+      margin-top: 5px;
+    }
+
+    /* Game Grid */
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .game-card-lobby {
+      padding: 35px 25px 30px;
+      border-radius: 28px;
+      background: rgba(8, 24, 31, 0.8);
+      backdrop-filter: blur(15px);
+      border: 2px solid rgba(255, 215, 0, 0.06);
+      text-align: center;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      cursor: pointer;
+      text-decoration: none;
+      color: var(--text);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .game-card-lobby::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 28px;
+      padding: 2px;
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 50, 50, 0.1), rgba(0, 255, 157, 0.1));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      opacity: 0;
+      transition: 0.4s;
+    }
+
+    .game-card-lobby:hover::before {
+      opacity: 1;
+    }
+
+    .game-card-lobby:hover {
+      transform: translateY(-12px) scale(1.02);
+      border-color: rgba(255, 215, 0, 0.25);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4), 0 0 60px rgba(255, 215, 0, 0.06);
+    }
+
+    .game-card-lobby .icon {
+      font-size: 64px;
+      display: block;
+      margin-bottom: 10px;
+      animation: iconFloat 3s ease-in-out infinite;
+    }
+
+    .game-card-lobby:nth-child(2) .icon { animation-delay: 0.5s; }
+    .game-card-lobby:nth-child(3) .icon { animation-delay: 1s; }
+    .game-card-lobby:nth-child(4) .icon { animation-delay: 1.5s; }
+    .game-card-lobby:nth-child(5) .icon { animation-delay: 2s; }
+
+    @keyframes iconFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .game-card-lobby .game-name {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 5px;
+    }
+
+    .game-card-lobby .game-desc {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+
+    .game-card-lobby .game-badge {
+      display: inline-block;
+      padding: 4px 16px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 215, 0, 0.08);
+      color: var(--gold);
+      border: 1px solid rgba(255, 215, 0, 0.08);
+    }
+
+    .game-card-lobby .game-badge.green {
+      background: rgba(0, 255, 157, 0.08);
+      color: var(--green);
+      border-color: rgba(0, 255, 157, 0.08);
+    }
+
+    .game-card-lobby .game-badge.red {
+      background: rgba(255, 50, 50, 0.08);
+      color: #ff4444;
+      border-color: rgba(255, 50, 50, 0.08);
+    }
+
+    .game-card-lobby .game-badge.purple {
+      background: rgba(179, 136, 255, 0.08);
+      color: #b388ff;
+      border-color: rgba(179, 136, 255, 0.08);
+    }
+
+    .game-card-lobby .game-badge.cyan {
+      background: rgba(24, 255, 255, 0.08);
+      color: #18ffff;
+      border-color: rgba(24, 255, 255, 0.08);
+    }
+
+    .game-card-lobby .game-badge.pink {
+      background: rgba(255, 64, 129, 0.08);
+      color: #ff4081;
+      border-color: rgba(255, 64, 129, 0.08);
+    }
+
+    .game-card-lobby .play-arrow {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 28px;
+      transition: 0.3s;
+      opacity: 0.5;
+    }
+
+    .game-card-lobby:hover .play-arrow {
+      opacity: 1;
+      transform: translateX(-8px);
+    }
+
+    /* Back button */
+    .back-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 24px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text);
+      text-decoration: none;
+      transition: 0.3s;
+      margin-top: 30px;
+    }
+
+    .back-home:hover {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 620px) {
+      .lobby-header {
+        flex-direction: column;
+        text-align: center;
+        padding: 18px 16px;
+      }
+      .lobby-header .user-info {
+        justify-content: center;
+      }
+      .lobby-title h1 {
+        font-size: 32px;
+      }
+      .game-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+      }
+      .game-card-lobby {
+        padding: 25px 15px 20px;
+      }
+      .game-card-lobby .icon {
+        font-size: 44px;
+      }
+      .game-card-lobby .game-name {
+        font-size: 18px;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .game-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- =========================================================
+     PARTICLES BACKGROUND
+========================================================= -->
+<div class="particles">
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+</div>
+
+<!-- =========================================================
+     NAVBAR
+========================================================= -->
+<header class="navbar">
+  <div class="container nav-inner">
+    <a class="brand" href="index.html">
+      <span class="logo-mark">₮</span>
+      <span>mining<span>usdt</span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html" data-i18n="home">الرئيسية</a>
+      <a href="plans.html" data-i18n="plans">خطط التعدين</a>
+      <a href="deposit.html" data-i18n="deposit">الإيداع</a>
+      <a href="withdraw.html" data-i18n="withdraw">السحب</a>
+      <a href="dashboard.html" data-i18n="profits">الأرباح</a>
+      <a href="contact.html" data-i18n="contact">تواصل معنا</a>
+    </nav>
+    <div class="nav-actions">
+      <div class="lang-wrap">
+        <button id="globeBtn" class="icon-btn">🌐</button>
+        <div id="langMenu" class="lang-menu">
+          <button data-lang="ar">العربية</button>
+          <button data-lang="en">English</button>
+          <button data-lang="tr">Türkçe</button>
+        </div>
+      </div>
+      <a class="primary-btn" href="dashboard.html" data-i18n="dashboard">Dashboard</a>
+      <button id="mobileToggle" class="icon-btn mobile-toggle">☰</button>
+    </div>
+  </div>
+</header>
+
+<!-- =========================================================
+     GAMES LOBBY
+========================================================= -->
+<main class="games-lobby">
+  <div class="container">
+
+    <!-- HEADER -->
+    <div class="lobby-header">
+      <div class="user-info">
+        <div class="avatar" id="userAvatar">👤</div>
+        <div>
+          <div class="name" id="userName">—</div>
+          <div class="id" id="userId">🆔 —</div>
+        </div>
+      </div>
+      <div class="balance-box">
+        <div class="label">💰 <span data-i18n="balance">رصيدك</span></div>
+        <div class="amount" id="gamesBalance">$0.00</div>
+      </div>
+    </div>
+
+    <!-- TITLE -->
+    <div class="lobby-title">
+      <h1 data-i18n="gamesTitle">🎰 ألعاب الحظ</h1>
+      <p data-i18n="gamesSub">اختر لعبتك وابدأ الفوز — الحظ ينتظرك!</p>
+    </div>
+
+    <!-- GAME GRID -->
+    <div class="game-grid">
+
+      <a href="game-guess.html" class="game-card-lobby">
+        <span class="icon">🎯</span>
+        <div class="game-name" data-i18n="gameGuessTitle">خمن الرقم</div>
+        <div class="game-desc" data-i18n="gameGuessDesc">اختر رقم 1-6 واربح ×2.5</div>
+        <span class="game-badge green" data-i18n="badgeEasy">🔥 سهل</span>
+        <span class="play-arrow">→</span>
+      </a>
+
+      <a href="game-dice.html" class="game-card-lobby">
+        <span class="icon">🎲</span>
+        <div class="game-name" data-i18n="gameDiceTitle">رمية النرد</div>
+        <div class="game-desc" data-i18n="gameDiceDesc">ارم النرد واربح ×2.5</div>
+        <span class="game-badge red" data-i18n="badgeMedium">⚡ متوسط</span>
+        <span class="play-arrow">→</span>
+      </a>
+
+      <a href="game-slots.html" class="game-card-lobby">
+        <span class="icon">🎰</span>
+        <div class="game-name" data-i18n="gameSlotsTitle">ماكينة الحظ</div>
+        <div class="game-desc" data-i18n="gameSlotsDesc">جاكبوت ×4 أو ×1.5</div>
+        <span class="game-badge purple" data-i18n="badgeJackpot">💎 جاكبوت</span>
+        <span class="play-arrow">→</span>
+      </a>
+
+      <a href="game-coin.html" class="game-card-lobby">
+        <span class="icon">🪙</span>
+        <div class="game-name" data-i18n="gameCoinTitle">قلب العملة</div>
+        <div class="game-desc" data-i18n="gameCoinDesc">وجه أم كتابة — ×2</div>
+        <span class="game-badge cyan" data-i18n="badgeFair">⚖️ عادل</span>
+        <span class="play-arrow">→</span>
+      </a>
+
+      <a href="game-roulette.html" class="game-card-lobby" style="grid-column: 1 / -1; max-width: 400px; margin: 0 auto; width: 100%;">
+        <span class="icon">🎡</span>
+        <div class="game-name" data-i18n="gameRouletteTitle">عجلة الحظ</div>
+        <div class="game-desc" data-i18n="gameRouletteDesc">اختر رقم واربح ×6</div>
+        <span class="game-badge pink" data-i18n="badgeHigh">🔥 عالي</span>
+        <span class="play-arrow">→</span>
+      </a>
+
+    </div>
+
+    <!-- BACK -->
+    <div style="text-align:center;">
+      <a href="index.html" class="back-home">← <span data-i18n="backHome">العودة للرئيسية</span></a>
+    </div>
+
+  </div>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="copyright" data-i18n="copyright">© 2026 miningusdt</div>
+  </div>
+</footer>
+
+<script>
+  // =========================================================
+  //   GAMES LOBBY SCRIPT
+  // =========================================================
+
+  let user = JSON.parse(localStorage.getItem('currentUser'));
+
+  function updateUserInfo() {
+    user = JSON.parse(localStorage.getItem('currentUser'));
+    if (user) {
+      document.getElementById('userName').textContent = user.name || 'مستخدم';
+      document.getElementById('userId').textContent = '🆔 ' + (user.userId || '—');
+      document.getElementById('userAvatar').textContent = (user.name || 'U')[0].toUpperCase();
+      document.getElementById('gamesBalance').textContent = '$' + Number(user.balance || 0).toFixed(2);
+    } else {
+      document.getElementById('userName').textContent = 'زائر';
+      document.getElementById('userId').textContent = '🆔 —';
+      document.getElementById('userAvatar').textContent = '👤';
+      document.getElementById('gamesBalance').textContent = '$0.00';
+    }
+  }
+
+  // Language menu
+  document.getElementById('globeBtn')?.addEventListener('click', function(e) {
+    e.stopPropagation();
+    document.getElementById('langMenu').classList.toggle('show');
+  });
+
+  document.querySelectorAll('#langMenu [data-lang]').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const lang = this.dataset.lang;
+      localStorage.setItem('siteLang', lang);
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('langMenu').classList.remove('show');
+      location.reload();
+    });
+  });
+
+  document.addEventListener('click', function(e) {
+    const menu = document.getElementById('langMenu');
+    const globe = document.getElementById('globeBtn');
+    if (menu && globe && !menu.contains(e.target) && !globe.contains(e.target)) {
+      menu.classList.remove('show');
+    }
+  });
+
+  document.getElementById('mobileToggle')?.addEventListener('click', function() {
+    document.querySelector('.nav-links').classList.toggle('open');
+  });
+
+  updateUserInfo();
+</script>
+
+</body>
+</html>
